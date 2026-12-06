@@ -34,7 +34,8 @@ class MainActivity : ComponentActivity() {
             val showBars =
                 currentRoute != Rutas.LOGIN &&
                 currentRoute != Rutas.REGISTRO &&
-                currentRoute != Rutas.SUBIR //Mostramos top y bottom bar sólo si no estamos en login
+                currentRoute != Rutas.SUBIR &&
+                currentRoute != Rutas.EDITAR //Mostramos top y bottom bar sólo si no estamos en estas rutas
 
             ItCreateTheme {
                 //Andamio o estructura móvil
@@ -52,7 +53,7 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                 ) { innerPadding ->
-                    //El mapa que me permite cambiar de pantalla
+                    //Me permite cambiar de pantalla
                     AppNavHost(
                         navController = navController,
                         modifier = Modifier

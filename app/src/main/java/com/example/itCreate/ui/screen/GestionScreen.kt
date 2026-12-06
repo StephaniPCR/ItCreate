@@ -8,7 +8,6 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -21,18 +20,12 @@ import com.example.itCreate.ui.components.CrearCarpetaDialog
 
 @Composable
 fun GestionScreen(
+    carpetas: List<Carpeta>,
+    onCrearCarpeta: (String, String) -> Unit,
     modifier: Modifier = Modifier,
-    onCarpetaClick: (String) -> Unit = {}
+    onCarpetaClick: (String) -> Unit = {},
 ) {
     var mostrarDialogo by remember { mutableStateOf(false) }
-
-    val listaCarpetas = remember {
-        mutableStateListOf(
-            Carpeta(id = 1, titulo = "Favoritos", descripcion = "Elementos guardados"),
-            Carpeta(id = 2, titulo = "Creaciones", descripcion = "Contenido para crear"),
-            Carpeta(id = 3, titulo = "Ideas", descripcion = "Borradores e inspiración")
-        )
-    }
 
     Box(
         modifier = modifier.fillMaxSize()
@@ -43,16 +36,12 @@ fun GestionScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-//            Text(
-//                text = "Colecciones",
-//                style = MaterialTheme.typography.headlineMedium
-//            )
 
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                items(listaCarpetas) { carpeta ->
+                items(carpetas) { carpeta ->
                     CarpetaCard(
                         carpeta = carpeta,
                         onClick = { onCarpetaClick(carpeta.titulo) }
@@ -76,13 +65,8 @@ fun GestionScreen(
         if (mostrarDialogo) {
             CrearCarpetaDialog(
                 onDismiss = { mostrarDialogo = false },
-                onCrearCarpeta = { nombreNuevo ->
-                    val nuevaCarpeta = Carpeta(
-                        id = listaCarpetas.size + 1,
-                        titulo = nombreNuevo,
-                        descripcion = "Carpeta personalizada"
-                    )
-                    listaCarpetas.add(nuevaCarpeta)
+                onCrearCarpeta = { nombreNuevo, descripcionNueva ->
+                    onCrearCarpeta(nombreNuevo, descripcionNueva) // Llamo al callback
                     mostrarDialogo = false
                 }
             )

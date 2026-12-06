@@ -3,17 +3,17 @@ package com.example.itCreate.ui.navegacion
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MyAppTopBar(navController: NavHostController) {
-    val navBackStackEntry = navController.currentBackStackEntryAsState()
-    val currentRoute = navBackStackEntry.value?.destination?.route
+    val navBackStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = navBackStackEntry?.destination?.route
 
     val title = when (currentRoute) {
         Rutas.HOME -> "ItCreate"
@@ -21,6 +21,7 @@ fun MyAppTopBar(navController: NavHostController) {
         Rutas.PERFIL -> "Perfil"
         Rutas.DETALLE -> "Detalle"
         Rutas.SUBIR -> "Nueva Publicación"
+        Rutas.EDITAR -> "Editar Publicación"
         else -> "ItCreate"
     }
 

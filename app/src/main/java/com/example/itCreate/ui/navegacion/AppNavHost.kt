@@ -1,16 +1,15 @@
 package com.example.itCreate.ui.navegacion
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import com.example.itCreate.ui.screen.*
-import com.example.itCreate.model.Tarjeta
-import com.example.itCreate.model.TipoMultimedia
-
+import com.example.itCreate.viewModel.ItCreateViewModel
 
 object Rutas {
     const val REGISTRO = "registro"
@@ -21,6 +20,8 @@ object Rutas {
     const val GESTION = "gestion" //Gestión de carpetas personalizadas
     const val PERFIL = "perfil"
     const val SUBIR = "subir_contenido"
+    const val EDITAR = "editar/{tarjetaId}"
+    fun editarConId(id: Int) = "editar/$id"
 }
 
 @Composable
@@ -28,31 +29,17 @@ fun AppNavHost (
     navController: NavHostController,
     modifier: Modifier = Modifier
 ) {
-    // Lista multimedia
-    val listaTarjetas = remember {
-        mutableStateListOf(
-            Tarjeta(id = 1, titulo = "Vlog de Viaje por la Costa 🎥", descripcion = "Vídeo en 4K", autor = "Stephani", tipo = TipoMultimedia.VID),
-            Tarjeta(id = 2, titulo = "Atardecer en la Playa 🌅", descripcion = "Animación GIF", autor = "Stephani", tipo = TipoMultimedia.GIF),
-            Tarjeta(id = 3, titulo = "Tutorial de Edición Rápida ✂️", descripcion = "Efectos y cortes", autor = "Stephani", tipo = TipoMultimedia.VID),
-            Tarjeta(id = 4, titulo = "Sesión de Retrato Urbano 🏙️", descripcion = "Fotografía callejera", autor = "Stephani", tipo = TipoMultimedia.IMG)
-        )
-    }
+    // Lista multimedia con viewModel
+    val viewModel: ItCreateViewModel = viewModel()
+    val listaTarjetas by viewModel.listaTarjetas.collectAsStateWithLifecycle()
+    val listaCarpetas by viewModel.listaCarpetas.collectAsStateWithLifecycle()
 
     NavHost(
         navController = navController,
         startDestination = Rutas.LOGIN,
         modifier = modifier
     ) {
-        composable(Rutas.REGISTRO) {
-            RegistroFormScreen(
-                onCancelarClick = {
-                    navController.popBackStack()
-                },
-                onRegistroExitoso = {
-                    navController.popBackStack()
-                }
-            )
-        }
+
 
         composable(Rutas.LOGIN) {
             LoginScreen(
@@ -63,6 +50,17 @@ fun AppNavHost (
                 },
                 onRegistroClick = {
                     navController.navigate(Rutas.REGISTRO)
+                }
+            )
+        }
+
+        composable(Rutas.REGISTRO) {
+            RegistroFormScreen(
+                onCancelarClick = {
+                    navController.popBackStack()
+                },
+                onRegistroExitoso = {
+                    navController.popBackStack()
                 }
             )
         }
@@ -79,8 +77,22 @@ fun AppNavHost (
         composable(route = Rutas.DETALLE) { backStackEntry ->
             val idString = backStackEntry.arguments?.getString("tarjetaId") // Extraemos el argumento
             val tarjetaId = idString?.toLongOrNull() ?: 1L // Convertimos a Long
-            val tarjetaSeleccionada = listaTarjetas.find { it.id.toLong() == tarjetaId } ?: listaTarjetas.first() //Buscamos el elmento que coincida con la ID
-            DetalleScreen(tarjeta = tarjetaSeleccionada) // Pintamos la pantalla de detalle con su ID correspondiente
+            val tarjetaSeleccionada = listaTarjetas.find { it.id.toLong() == tarjetaId }
+            if (tarjetaSeleccionada != null) {
+                DetalleScreen(
+                    tarjeta = tarjetaSeleccionada,
+                    onEditarClick = {
+                        navController.navigate(Rutas.editarConId(tarjetaSeleccionada.id))
+                    },
+                    onEliminarClick = {
+                        viewModel.eliminarTarjeta(tarjetaSeleccionada.id)
+                        navController.popBackStack()
+                    },
+                    onCrearCarpeta = { nombre, descripcion ->
+                        viewModel.agregarCarpeta(nombre, descripcion)
+                    }
+                )
+            }
         }
 
         composable(Rutas.SUBIR) {
@@ -89,19 +101,37 @@ fun AppNavHost (
                     navController.popBackStack() // Vuelve atrás si cancela
                 },
                 onGuardarClick = { nuevaTarjeta ->
-                    // Le asignamos un ID y la guardamos en la lista
-                    listaTarjetas.add(nuevaTarjeta.copy(id = listaTarjetas.size + 1))
-                    navController.popBackStack()
+                    viewModel.agregarTarjeta(nuevaTarjeta)
+                    navController.popBackStack() // Después de guardar vuelve atrás
                 }
             )
         }
 
         composable(Rutas.GESTION) {
-            GestionScreen()
+            GestionScreen(
+                carpetas = listaCarpetas,
+                onCrearCarpeta = { nombre, descripcion ->
+                    viewModel.agregarCarpeta(nombre, descripcion)
+                }
+            )
         }
 
         composable(Rutas.PERFIL) {
             PerfilScreen()
+        }
+
+        composable(Rutas.EDITAR) {
+            backStackEntry ->
+            val id = backStackEntry.arguments?.getString("tarjetaId")?.toIntOrNull()
+            val tarjetaEditar = id?.let { viewModel.obtenerTarjeta(it) }
+            CrearContenidoScreen(
+                tarjetaInicial = tarjetaEditar,
+                onCancelarClick = { navController.popBackStack() },
+                onGuardarClick = { tarjetaActualizada ->
+                    viewModel.actualizarTarjeta(tarjetaActualizada)
+                    navController.popBackStack()
+                }
+            )
         }
     }
 }

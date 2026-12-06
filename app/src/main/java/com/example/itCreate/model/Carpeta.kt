@@ -9,3 +9,9 @@ data class Carpeta(
     val imagenRes: Int = R.drawable.image_mockup
 )
 
+
+object Rutas {
+    const val REGISTRO = "registro"
+    const val LOGIN = "login"
+    fun detalleConId(id: Long) = "detalle/${id}"
+}

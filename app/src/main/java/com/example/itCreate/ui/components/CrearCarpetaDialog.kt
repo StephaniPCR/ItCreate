@@ -19,9 +19,10 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun CrearCarpetaDialog(
     onDismiss: () -> Unit,
-    onCrearCarpeta: (String) -> Unit
+    onCrearCarpeta: (String, String) -> Unit
 ) {
     var nombreCarpeta by remember { mutableStateOf("") }
+    var descripcionCarpeta by remember { mutableStateOf("")}
     var tieneError by remember { mutableStateOf(false) }
 
     AlertDialog(
@@ -49,13 +50,21 @@ fun CrearCarpetaDialog(
                     },
                     modifier = Modifier.fillMaxWidth()
                 )
+                OutlinedTextField(
+                    value = descripcionCarpeta,
+                    onValueChange = { descripcionCarpeta = it},
+                    label = { Text("Descripción (opcional)")},
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
             }
         },
         confirmButton = {
             Button(
                 onClick= {
                     if (nombreCarpeta.isNotBlank()) {
-                        onCrearCarpeta(nombreCarpeta.trim())
+                        val descFinal = descripcionCarpeta.trim().ifEmpty { "Sin descripción" }
+                        onCrearCarpeta(nombreCarpeta.trim(), descFinal)
                         onDismiss()
                     } else {
                         tieneError = true

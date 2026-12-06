@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material3.*
@@ -25,20 +27,18 @@ import com.example.itCreate.ui.components.CrearCarpetaDialog
 @Composable
 fun DetalleScreen(
     tarjeta: Tarjeta,
+    onEditarClick: () -> Unit,
+    onEliminarClick: () -> Unit,
+    onCrearCarpeta: (String, String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    // Calculamos la miniatura correcta según su tipo (igual que en TarjetaCard)
+    // Mostramos la miniatura correcta según su tipo
     val imagenRes = when (tarjeta.tipo) {
         TipoMultimedia.VID -> R.drawable.video_mockup
         TipoMultimedia.GIF -> R.drawable.gif_mockup
         else -> R.drawable.image_mockup
     }
 
-//    // Ejemplo detalle
-//    val tituloMostrado = if (tarjetaId == 1L) "Vlog de Viaje por la Costa 🎥" else "Publicación Creativa #${tarjetaId}"
-//    val autorMostrado = "Stephani C."
-//    val descripcionLarga = "Esta es la descripción detallada de la publicación seleccionada."
-//
     // Ejemplo comentario
     val listaComentarios = listOf(
         "Me encanta tu publicación.",
@@ -48,9 +48,10 @@ fun DetalleScreen(
 
     var mostrarDialogoCarpeta by remember { mutableStateOf(false) }
     var esFavorito by remember { mutableStateOf(false) }
+    var mostrarDialogoEliminar by remember { mutableStateOf(false)}
 
     LazyColumn(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxSize()
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
@@ -75,19 +76,42 @@ fun DetalleScreen(
                 text = tarjeta.titulo,
                 style = MaterialTheme.typography.headlineMedium
             )
-            IconButton(
-                onClick = {
-                    if (!esFavorito) {
-                        mostrarDialogoCarpeta = true
-                    }
-                    esFavorito = !esFavorito
-                }
+            Row(
+                modifier = Modifier.fillMaxWidth()
             ) {
-                Icon(
-                    imageVector = if (esFavorito) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                    contentDescription = "Favorito",
-                    tint = MaterialTheme.colorScheme.primary
-                )
+                // FAVORITO
+                IconButton(
+                    onClick = {
+                        if (!esFavorito) {
+                            mostrarDialogoCarpeta = true
+                        }
+                        esFavorito = !esFavorito
+                    }
+                ) {
+                    Icon(
+                        imageVector = if (esFavorito) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                        contentDescription = "Favorito",
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                }
+
+                // EDITAR
+                IconButton( onClick = onEditarClick ) {
+                    Icon(
+                        imageVector = Icons.Default.Edit,
+                        contentDescription = "Editar",
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                }
+
+                // ELIMAR
+                IconButton(onClick = { mostrarDialogoEliminar = true }) {
+                    Icon(
+                        imageVector = Icons.Default.Delete,
+                        contentDescription = "Eliminar",
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                }
             }
         }
 
@@ -123,8 +147,35 @@ fun DetalleScreen(
     if (mostrarDialogoCarpeta) {
         CrearCarpetaDialog(
             onDismiss = { mostrarDialogoCarpeta = false },
-            onCrearCarpeta = { nombreCarpeta ->
+            onCrearCarpeta = { nombre, descripcion ->
+                onCrearCarpeta(nombre, descripcion)
                 mostrarDialogoCarpeta = false
+            }
+        )
+    }
+
+    if (mostrarDialogoEliminar) {
+        AlertDialog(
+            onDismissRequest = { mostrarDialogoEliminar = false },
+            title = { Text("Eliminar publicación")},
+            text = { Text("¿Deseas eliminar \"${tarjeta.titulo}\"?")},
+            confirmButton = {
+                Button(
+                    onClick = {
+                        mostrarDialogoEliminar = false
+                        onEliminarClick()
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.error
+                    )
+                ) {
+                    Text("Eliminar")
+                }
+            },
+            dismissButton = {
+                OutlinedButton(onClick = { mostrarDialogoEliminar = false }) {
+                    Text("Cancelar")
+                }
             }
         )
     }

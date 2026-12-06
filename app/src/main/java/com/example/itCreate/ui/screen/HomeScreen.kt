@@ -19,35 +19,6 @@ fun HomeScreen(
     onItemClick: (Long) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val listaMultimedia = listOf(
-        Tarjeta(
-            id = 1,
-            titulo = "Vlog de Viaje por la Costa 🎥",
-            descripcion = "Vídeo",
-            autor = "Stephani",
-            tipo = VID
-        ),
-        Tarjeta(
-            id = 2,
-            titulo = "Atardecer en la Playa 🌅",
-            descripcion = "Foto",
-            autor = "Stephani",
-            tipo = GIF
-        ),
-        Tarjeta(
-            id = 3,
-            titulo = "Tutorial de Edición Rápida ✂️",
-            descripcion = "Vídeo",
-            autor = "Stephani",
-            tipo = VID),
-        Tarjeta(
-            id = 4,
-            titulo = "Sesión de Retrato Urbano 🏙️",
-            descripcion = "Foto",
-            autor = "Stephani",
-            tipo = IMG)
-    )
-
     Column(
         modifier = modifier
             .fillMaxSize()

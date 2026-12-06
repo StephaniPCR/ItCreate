@@ -22,12 +22,13 @@ import com.example.itCreate.validacion.ContenidoValidator
 fun CrearContenidoScreen(
     onCancelarClick: () -> Unit,
     onGuardarClick: (Tarjeta) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    tarjetaInicial: Tarjeta? = null, // null = Crear / Tarjeta = Editar
 ) {
     // Estado de los datos
-    var titulo by rememberSaveable { mutableStateOf("") }
-    var descripcion by rememberSaveable { mutableStateOf("") }
-    var autor by rememberSaveable { mutableStateOf("") }
+    var titulo by rememberSaveable { mutableStateOf( tarjetaInicial?.titulo ?: "") }
+    var descripcion by rememberSaveable { mutableStateOf(tarjetaInicial?.descripcion ?: "") }
+    var autor by rememberSaveable { mutableStateOf(tarjetaInicial?.autor ?: "") }
 
     // Estado de los errores
     var tituloError by rememberSaveable { mutableStateOf<String?>(null) }
@@ -43,7 +44,7 @@ fun CrearContenidoScreen(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
-            text = "Nueva Publicación",
+            text = if (tarjetaInicial == null) "Nueva Publicación" else "Editar Publicación",
             style = MaterialTheme.typography.headlineLarge,
             color = MaterialTheme.colorScheme.primary
         )
@@ -72,7 +73,7 @@ fun CrearContenidoScreen(
             modifier = Modifier.fillMaxWidth()
         )
 
-        // "Subir contenido" - No funcional
+        // Subida de contenido - NO FUNCIONAL
         Surface(
             modifier = Modifier
                 .fillMaxWidth()
@@ -100,7 +101,7 @@ fun CrearContenidoScreen(
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Text(
-                    text = "Sube tu contenido",
+                    text = "Subir contenido",
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -171,11 +172,13 @@ fun CrearContenidoScreen(
 
                     if (esValido) {
                         val nuevaTarjeta = Tarjeta(
-                            id = 0,
+                            id = tarjetaInicial?.id ?: 0,
                             titulo = titulo.trim(),
                             descripcion = descripcion.trim(),
                             autor = autor.trim(),
-                            tipo = TipoMultimedia.IMG // Por defecto se toma como imagen hasta que se implemente su acción
+                            // Por defecto se toma como imagen hasta que se implemente su acción
+                            // Mantemos el tipo en caso de que editemos alguna tarjeta de la lista del viewModel
+                            tipo = tarjetaInicial?.tipo ?: TipoMultimedia.IMG
                         )
                         onGuardarClick(nuevaTarjeta)
                     }
