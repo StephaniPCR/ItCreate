@@ -8,6 +8,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
@@ -17,8 +21,10 @@ import com.example.itCreate.R
 
 @Composable
 fun PerfilScreen(
+    onCerrarSesionClick: () -> Unit = {}, //Para avisar al AppNavHost
     modifier: Modifier = Modifier
 ) {
+    var mostrarDialogoSalir by remember { mutableStateOf(false) }
     // Opciones de configuración del menú
     val opcionesPerfil = listOf(
         "Seguridad",
@@ -72,10 +78,36 @@ fun PerfilScreen(
             items(opcionesPerfil) { opcion ->
                 OpcionMenuCard(
                     texto = opcion,
-                    onClick = { /* Falta */ }
+                    onClick = {
+                        if (opcion == "Cerrar sesión") {
+                            mostrarDialogoSalir = true
+                        }
+                    }
                 )
             }
         }
+    if (mostrarDialogoSalir) {
+        AlertDialog(
+            onDismissRequest = { mostrarDialogoSalir = false },
+            title = { Text("Cerrar sesión") },
+            text = { Text("¿Desea cerrar sesión y salir?") },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        mostrarDialogoSalir = false
+                        onCerrarSesionClick()
+                    }
+                ) {
+                    Text("Salir")
+                }
+            },
+            dismissButton = {
+                OutlinedButton(onClick = { mostrarDialogoSalir = false }) {
+                    Text("Cancelar")
+                }
+            }
+        )
+    }
     }
 
 

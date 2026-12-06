@@ -6,12 +6,6 @@ data class Carpeta(
     val id: Int,
     val titulo: String,
     val descripcion: String,
-    val imagenRes: Int = R.drawable.image_mockup
+    val imagenRes: Int = R.drawable.image_mockup,
+    val tarjetasIds: List<Int> = emptyList()
 )
-
-
-object Rutas {
-    const val REGISTRO = "registro"
-    const val LOGIN = "login"
-    fun detalleConId(id: Long) = "detalle/${id}"
-}

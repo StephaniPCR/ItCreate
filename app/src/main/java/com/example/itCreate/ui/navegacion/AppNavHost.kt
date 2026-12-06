@@ -18,6 +18,8 @@ object Rutas {
     const val DETALLE = "detalle/{tarjetaId}"
     fun detalleConId(id: Long) = "detalle/${id}"
     const val GESTION = "gestion" //Gestión de carpetas personalizadas
+    const val CARPETA_DETALLE ="carpeta/{carpetaId}"
+    fun carpetaConId(id: Int) = "carpeta/$id"
     const val PERFIL = "perfil"
     const val SUBIR = "subir_contenido"
     const val EDITAR = "editar/{tarjetaId}"
@@ -89,7 +91,7 @@ fun AppNavHost (
                         navController.popBackStack()
                     },
                     onCrearCarpeta = { nombre, descripcion ->
-                        viewModel.agregarCarpeta(nombre, descripcion)
+                        viewModel.agregarCarpeta(nombre, descripcion, tarjetaIdInicial = tarjetaSeleccionada.id)
                     }
                 )
             }
@@ -112,12 +114,40 @@ fun AppNavHost (
                 carpetas = listaCarpetas,
                 onCrearCarpeta = { nombre, descripcion ->
                     viewModel.agregarCarpeta(nombre, descripcion)
+                },
+                onCarpetaClick = { carpetaId ->
+                    navController.navigate(Rutas.carpetaConId(carpetaId))
                 }
             )
         }
 
+        composable(Rutas.CARPETA_DETALLE) { backStackEntry ->
+            val id = backStackEntry.arguments?.getString("carpetaId")?.toIntOrNull()
+            val carpeta = id?.let {
+                viewModel.obtenerCarpeta(it)
+            }
+            if (carpeta != null) {
+                val tarjetasCarpeta = listaTarjetas.filter {
+                    it.id in carpeta.tarjetasIds
+                }
+                CarpetaDetalleScreen(
+                    carpeta = carpeta,
+                    tarjetas = tarjetasCarpeta,
+                    onItemClick = { tarjetaId ->
+                        navController.navigate(Rutas.detalleConId(tarjetaId))
+                    }
+                )
+            }
+        }
+
         composable(Rutas.PERFIL) {
-            PerfilScreen()
+            PerfilScreen(
+                onCerrarSesionClick = {
+                    navController.navigate(Rutas.LOGIN) {
+                        popUpTo(0) { inclusive = true } // Borra el historial
+                    }
+                }
+            )
         }
 
         composable(Rutas.EDITAR) {

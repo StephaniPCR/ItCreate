@@ -23,7 +23,7 @@ fun GestionScreen(
     carpetas: List<Carpeta>,
     onCrearCarpeta: (String, String) -> Unit,
     modifier: Modifier = Modifier,
-    onCarpetaClick: (String) -> Unit = {},
+    onCarpetaClick: (Int) -> Unit = {},
 ) {
     var mostrarDialogo by remember { mutableStateOf(false) }
 
@@ -44,7 +44,7 @@ fun GestionScreen(
                 items(carpetas) { carpeta ->
                     CarpetaCard(
                         carpeta = carpeta,
-                        onClick = { onCarpetaClick(carpeta.titulo) }
+                        onClick = { onCarpetaClick(carpeta.id) }
                     )
                 }
             }

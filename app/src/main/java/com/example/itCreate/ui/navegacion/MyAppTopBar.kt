@@ -20,6 +20,7 @@ fun MyAppTopBar(navController: NavHostController) {
         Rutas.GESTION -> "Colecciones"
         Rutas.PERFIL -> "Perfil"
         Rutas.DETALLE -> "Detalle"
+        Rutas.CARPETA_DETALLE -> "Contenido de Carpeta"
         Rutas.SUBIR -> "Nueva Publicación"
         Rutas.EDITAR -> "Editar Publicación"
         else -> "ItCreate"

@@ -47,7 +47,7 @@ class ItCreateViewModel: ViewModel() {
     // Centralizamos porque la estamos trabajando con un remember en GestionScreen
     private val _listaCarpetas = MutableStateFlow(
         listOf(
-            Carpeta(id = 1, titulo = "Favoritos", descripcion = "Elementos guardados"),
+            Carpeta(id = 1, titulo = "Favoritos", descripcion = "Elementos guardados", tarjetasIds = listOf(1, 2)), //ids de ejemplo
             Carpeta(id = 2, titulo = "Creaciones", descripcion = "Contenido para crear"),
             Carpeta(id = 3, titulo = "Ideas", descripcion = "Borradores e inspiración")
         )
@@ -88,14 +88,25 @@ class ItCreateViewModel: ViewModel() {
     }
 
     // CREATE CARPETAS para Gestion y Detalle
-    fun agregarCarpeta(nombre: String, descripcion: String) {
+    fun agregarCarpeta(nombre: String, descripcion: String, tarjetaIdInicial: Int? = null) {
         val nuevoId = (_listaCarpetas.value.maxOfOrNull {it.id} ?: 0) + 1
+        val idsIniciales =
+            if (tarjetaIdInicial != null)
+                listOf(tarjetaIdInicial)
+            else
+                emptyList()
         val nuevaCarpeta = Carpeta(
             id = nuevoId,
             titulo = nombre,
-            descripcion = descripcion
+            descripcion = descripcion,
+            tarjetasIds = idsIniciales
         )
         _listaCarpetas.value += nuevaCarpeta
+    }
+
+    // READ -> buscar carpetas
+    fun obtenerCarpeta(id: Int): Carpeta? {
+        return _listaCarpetas.value.find { it.id == id }
     }
 
 }
